@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>クリニック ヨガ｜休憩のひと息</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --bg2:#ebe6db;
+    --ink:#2d3a32; --ink-soft:#5c6b60;
+    --sage:#7c9885; --sage-deep:#4a6350;
+    --indigo:#3f5a6b; --gold:#b08842; --clay:#bf6a52;
+    --card:#fbf9f4; --line:rgba(45,58,50,.12); --line2:rgba(45,58,50,.06);
+    --shadow:0 10px 30px -12px rgba(45,58,50,.25);
+    --mincho:"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif;
+    --gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,"Noto Sans JP",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--gothic); color:var(--ink); background:var(--bg);
+    background-image:
+      radial-gradient(120% 80% at 50% -10%, rgba(124,152,133,.12), transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior:none;
+  }
+  .wrap{max-width:560px;margin:0 auto;min-height:100%;
+    padding:max(env(safe-area-inset-top),18px) 20px calc(env(safe-area-inset-bottom) + 28px);}
+  .screen{display:none;animation:fade .45s ease both}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ---------- HOME ---------- */
+  .head{padding:14px 4px 22px;position:relative}
+  .brand-mark{font-family:var(--mincho);font-size:13px;letter-spacing:.5em;color:var(--sage-deep);
+    text-indent:.5em;margin-bottom:10px;font-weight:600}
+  .brand{font-family:var(--mincho);font-size:34px;line-height:1.2;font-weight:600;letter-spacing:.02em}
+  .brand .accent{color:var(--sage-deep)}
+  .brand-sub{margin-top:12px;font-size:13.5px;color:var(--ink-soft);letter-spacing:.06em}
+  .deco-line{position:absolute;right:0;top:24px;width:54px;height:54px;opacity:.5}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 26px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 12px;text-align:center;
+    box-shadow:0 2px 0 var(--line2)}
+  .stat .num{font-family:var(--mincho);font-size:30px;font-weight:600;line-height:1;color:var(--sage-deep)}
+  .stat .num small{font-size:13px;margin-left:2px;color:var(--ink-soft);font-family:var(--gothic)}
+  .stat .lbl{margin-top:8px;font-size:11px;letter-spacing:.15em;color:var(--ink-soft)}
+  .stat.streak .num{color:var(--clay)}
+
+  .sec-title{display:flex;align-items:center;gap:12px;margin:0 4px 16px}
+  .sec-title h2{font-family:var(--mincho);font-size:17px;font-weight:600;letter-spacing:.12em;white-space:nowrap}
+  .sec-title .ln{flex:1;height:1px;background:var(--line)}
+
+  .cards{display:flex;flex-direction:column;gap:14px}
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;
+    padding:20px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;overflow:hidden;
+    box-shadow:var(--shadow);transition:transform .18s ease, box-shadow .18s ease}
+  .card:active{transform:scale(.985)}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--ac,var(--sage))}
+  .card .ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
+    background:color-mix(in srgb,var(--ac,var(--sage)) 14%, transparent)}
+  .card .ic svg{width:34px;height:34px}
+  .card .body{flex:1;min-width:0}
+  .card .nm{font-family:var(--mincho);font-size:19px;font-weight:600;letter-spacing:.04em}
+  .card .meta{margin-top:7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card .time{font-size:12.5px;color:var(--ink-soft);display:flex;align-items:center;gap:4px}
+  .tag{font-size:10.5px;padding:3px 9px;border-radius:20px;background:var(--bg2);color:var(--ink-soft);letter-spacing:.05em}
+  .card .go{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    border:1.5px solid var(--ac,var(--sage));color:var(--ac,var(--sage))}
+
+  .settings{margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 18px}
+  .opt{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line2)}
+  .opt:last-child{border-bottom:none}
+  .opt .t{font-size:14px}
+  .opt .d{font-size:11px;color:var(--ink-soft);margin-top:3px}
+  .sw{width:50px;height:30px;border-radius:30px;background:#d9d3c6;position:relative;flex:none;cursor:pointer;transition:background .2s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .sw.on{background:var(--sage)}
+  .sw.on::after{transform:translateX(20px)}
+  .credit{text-align:center;margin-top:24px;font-size:11px;color:var(--ink-soft);letter-spacing:.1em;opacity:.7}
+
+  /* ---------- PLAYER ---------- */
+  #player{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column}
+  #player.active{display:flex}
+  #player .ptop{display:flex;align-items:center;justify-content:space-between;
+    padding:max(env(safe-area-inset-top),16px) 22px 8px}
+  .ptop .pname{font-family:var(--mincho);font-size:15px;letter-spacing:.1em;color:var(--sage-deep)}
+  .iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+    display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+  .pbar{height:5px;background:var(--bg2);border-radius:5px;margin:8px 22px 0;overflow:hidden}
+  .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--sage-deep));border-radius:5px;transition:width .4s linear}
+  .pcount{text-align:center;font-size:11px;letter-spacing:.2em;color:var(--ink-soft);margin-top:10px}
+
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 24px;min-height:0}
+  .figwrap{position:relative;width:240px;max-width:72vw;margin-bottom:10px}
+  .figwrap svg.fig{width:100%;height:auto;display:block}
+  .posename{font-family:var(--mincho);font-size:26px;font-weight:600;letter-spacing:.05em;text-align:center;margin-top:4px}
+  .poseinst{font-size:14px;line-height:1.85;color:var(--ink-soft);text-align:center;margin-top:14px;max-width:380px;letter-spacing:.03em}
+
+  /* breathing */
+  .breath{position:relative;width:230px;height:230px;display:grid;place-items:center;margin-bottom:6px}
+  .breath .ring{position:absolute;border-radius:50%;border:2px solid var(--sage);opacity:.5}
+  .breath .core{width:90px;height:90px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#a9c1b0,var(--sage));
+    box-shadow:0 0 50px -6px var(--sage);transition:transform 4s ease-in-out;will-change:transform}
+  .breath .core.expand{transform:scale(2.2);transition-duration:4s}
+  .breath .core.hold{transition-duration:.4s}
+  .breath .core.contract{transform:scale(1);transition-duration:6s}
+  .breathlabel{font-family:var(--mincho);font-size:30px;letter-spacing:.3em;color:var(--sage-deep);height:40px;text-align:center}
+
+  .timer{font-family:var(--mincho);font-size:60px;font-weight:600;line-height:1;letter-spacing:.04em;
+    color:var(--ink);font-variant-numeric:tabular-nums;margin:14px 0 4px}
+  .timer small{font-size:22px;color:var(--ink-soft);margin-left:3px}
+
+  .pctrl{display:flex;align-items:center;justify-content:center;gap:26px;
+    padding:14px 0 max(env(safe-area-inset-bottom),26px)}
+  .pctrl .nav{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+    display:grid;place-items:center;cursor:pointer;color:var(--ink-soft)}
+  .pctrl .nav:active{transform:scale(.92)}
+  .pctrl .play{width:84px;height:84px;border-radius:50%;border:none;cursor:pointer;
+    background:linear-gradient(150deg,var(--sage),var(--sage-deep));color:#fff;display:grid;place-items:center;
+    box-shadow:0 12px 26px -8px rgba(74,99,80,.6)}
+  .pctrl .play:active{transform:scale(.94)}
+
+  /* prep overlay */
+  .prep{position:absolute;inset:0;background:rgba(244,241,234,.96);z-index:5;display:grid;place-items:center;text-align:center}
+  .prep .pt{font-family:var(--mincho);font-size:18px;letter-spacing:.15em;color:var(--sage-deep)}
+  .prep .num{font-family:var(--mincho);font-size:110px;font-weight:600;color:var(--ink);line-height:1;margin-top:10px}
+  .prep .nx{margin-top:18px;font-size:14px;color:var(--ink-soft)}
+
+  /* ---------- DONE ---------- */
+  #done{position:fixed;inset:0;background:var(--bg);z-index:60;display:none;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:40px 30px}
+  #done.active{display:flex}
+  .done-mark{width:96px;height:96px;border-radius:50%;border:2px solid var(--sage);display:grid;place-items:center;
+    margin-bottom:26px;animation:pop .6s cubic-bezier(.2,1.3,.5,1) both}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .done-mark svg{width:46px;height:46px;color:var(--sage-deep)}
+  #done h2{font-family:var(--mincho);font-size:30px;font-weight:600;letter-spacing:.08em}
+  #done .ds{margin-top:14px;font-size:14px;color:var(--ink-soft);line-height:1.9}
+  #done .ds b{color:var(--clay);font-family:var(--mincho);font-size:18px;font-weight:600}
+  .donebtn{margin-top:38px;padding:16px 42px;border:none;border-radius:40px;cursor:pointer;
+    font-family:var(--mincho);font-size:16px;letter-spacing:.1em;color:#fff;
+    background:linear-gradient(150deg,var(--sage),var(--sage-deep));box-shadow:var(--shadow)}
+  .donebtn:active{transform:scale(.96)}
+  .quote{margin-top:30px;font-family:var(--mincho);font-size:14px;color:var(--ink-soft);letter-spacing:.08em;line-height:2;max-width:320px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HOME ============ -->
+  <section id="home" class="screen active">
+    <div class="head">
+      <div class="brand-mark">CLINIC YOGA</div>
+      <div class="brand">休憩の<span class="accent">ひと息</span>ヨガ</div>
+      <div class="brand-sub">数分で、こころとからだをリセット。</div>
+      <svg class="deco-line" viewBox="0 0 60 60" fill="none" stroke="var(--gold)" stroke-width="1.4">
+        <circle cx="30" cy="30" r="22"/><path d="M30 8 Q40 30 30 52 Q20 30 30 8Z"/>
+      </svg>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="stToday">0<small>回</small></div><div class="lbl">きょう</div></div>
+      <div class="stat streak"><div class="num" id="stStreak">0<small>日</small></div><div class="lbl">れんぞく</div></div>
+      <div class="stat"><div class="num" id="stTotal">0<small>回</small></div><div class="lbl">るいけい</div></div>
+    </div>
+
+    <div class="sec-title"><h2>メニュー</h2><span class="ln"></span></div>
+    <div class="cards" id="sessionList"></div>
+
+    <div class="sec-title" style="margin-top:30px"><h2>設定</h2><span class="ln"></span></div>
+    <div class="settings">
+      <div class="opt">
+        <div><div class="t">音声ガイド</div><div class="d">ポーズ名と動きを読み上げます</div></div>
+        <div class="sw" id="swVoice" data-key="voice"></div>
+      </div>
+      <div class="opt">
+        <div><div class="t">効果音</div><div class="d">切り替え時にやさしい鈴の音</div></div>
+        <div class="sw" id="swSound" data-key="sound"></div>
+      </div>
+    </div>
+    <div class="credit">やまもと皮膚科・漢方クリニック</div>
+  </section>
+</div>
+
+<!-- ============ PLAYER ============ -->
+<section id="player">
+  <div class="ptop">
+    <button class="iconbtn" id="pClose" aria-label="閉じる">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="pname" id="pSessionName"></div>
+    <button class="iconbtn" id="pVoice" aria-label="音声">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path id="vWave" d="M15.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12"/></svg>
+    </button>
+  </div>
+  <div class="pbar"><i id="pProg"></i></div>
+  <div class="pcount" id="pCount"></div>
+
+  <div class="stage">
+    <div id="figArea"></div>
+    <div class="posename" id="poseName"></div>
+    <div class="poseinst" id="poseInst"></div>
+    <div class="timer" id="timer">0<small>秒</small></div>
+  </div>
+
+  <div class="pctrl">
+    <button class="nav" id="pPrev" aria-label="前へ">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h2v14H7zM20 5v14l-11-7z"/></svg>
+    </button>
+    <button class="play" id="pPlay" aria-label="再生/一時停止">
+      <svg id="playIcon" width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <button class="nav" id="pNext" aria-label="次へ">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M15 5h2v14h-2zM4 5l11 7-11 7z"/></svg>
+    </button>
+  </div>
+
+  <div class="prep" id="prep">
+    <div>
+      <div class="pt" id="prepTitle">準備して、ゆっくり座りましょう</div>
+      <div class="num" id="prepNum">3</div>
+      <div class="nx" id="prepNext"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DONE ============ -->
+<section id="done">
+  <div class="done-mark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+  </div>
+  <h2>おつかれさまでした</h2>
+  <div class="ds" id="doneStats"></div>
+  <div class="quote" id="doneQuote"></div>
+  <button class="donebtn" id="doneBtn">ホームへ戻る</button>
+</section>
+
+<script>
+/* ============================================================
+   ポーズ定義（SVGは240x270基準・オフライン内蔵）
+   ============================================================ */
+const C={st:"var(--sage-deep)",ac:"var(--clay)",hd:"var(--sage)"};
+function svgWrap(inner){return `<svg class="fig" viewBox="0 0 240 270" fill="none" stroke="${C.st}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`}
+const ground=`<line x1="34" y1="256" x2="206" y2="256" stroke="var(--line)" stroke-width="4"/>`;
+
+const POSES={
+  breath:{name:"深呼吸",inst:"背すじを伸ばして座り、鼻からゆっくり吸って、口から長く吐きます。",type:"breath"},
+  breath478:{name:"4・7・8の呼吸",inst:"4秒吸う → 7秒止める → 8秒で吐く。神経をしずめる呼吸です。",type:"breath",pattern:[4,7,8]},
+  neck_roll:{name:"首まわし",inst:"肩の力を抜き、頭の重みで大きくゆっくり首を回します。左右どちらも。",
+    svg:svgWrap(`${ground}
+      <circle cx="120" cy="58" r="20" fill="${C.hd}" stroke="none"/>
+      <path d="M133 70 Q150 64 152 50" stroke="${C.ac}" stroke-width="4" fill="none"/>
+      <line x1="120" y1="80" x2="120" y2="150"/>
+      <path d="M120 95 Q92 108 90 138"/><path d="M120 95 Q148 108 150 138"/>
+      <line x1="120" y1="150" x2="100" y2="200"/><line x1="120" y1="150" x2="140" y2="200"/>
+      <line x1="100" y1="200" x2="98" y2="252"/><line x1="140" y1="200" x2="142" y2="252"/>`)},
+  neck_side:{name:"首の横のばし",inst:"右手で頭を右へ。左の首すじが心地よく伸びます。反対も同じように。",
+    svg:svgWrap(`${ground}
+      <circle cx="128" cy="60" r="20" fill="${C.hd}" stroke="none"/>
+      <line x1="118" y1="80" x2="118" y2="150"/>
+      <path d="M118 96 Q140 88 138 64" stroke="${C.ac}"/>
+      <path d="M118 100 Q96 116 96 146"/>
+      <line x1="118" y1="150" x2="100" y2="200"/><line x1="118" y1="150" x2="138" y2="200"/>
+      <line x1="100" y1="200" x2="98" y2="252"/><line x1="138" y1="200" x2="140" y2="252"/>`)},
+  shoulder_roll:{name:"肩まわし",inst:"指先を肩に置き、肘で大きな円を描くように前後へ回します。",
+    svg:svgWrap(`${ground}
+      <circle cx="120" cy="56" r="20" fill="${C.hd}" stroke="none"/>
+      <line x1="120" y1="78" x2="120" y2="150"/>
+      <path d="M120 96 L92 104 L100 84" stroke="${C.ac}"/>
+      <path d="M120 96 L148 104 L140 84" stroke="${C.ac}"/>
+      <path d="M150 70 Q165 78 162 96" stroke="${C.ac}" stroke-width="3.5" fill="none"/>
+      <line x1="120" y1="150" x2="100" y2="200"/><line x1="120" y1="150" x2="140" y2="200"/>
+      <line x1="100" y1="200" x2="98" y2="252"/><line x1="140" y1="200" x2="142" y2="252"/>`)},
+  scapula:{name:"肩甲骨よせ",inst:"肘を後ろに引き、左右の肩甲骨を中央でぎゅっと寄せて5秒キープ。",
+    svg:svgWrap(`${ground}
+      <circle cx="120" cy="56" r="20" fill="${C.hd}" stroke="none"/>
+      <line x1="120" y1="78" x2="120" y2="150"/>
+      <path d="M120 98 L150 92 L156 116" stroke="${C.ac}"/>
+      <path d="M120 98 L90 92 L84 116" stroke="${C.ac}"/>
+      <line x1="120" y1="150" x2="100" y2="200"/><line x1="120" y1="150" x2="140" y2="200"/>
+      <line x1="100" y1="200" x2="98" y2="252"/><line x1="140" y1="200" x2="142" y2="252"/>`)},
+  chest_open:{name:"胸をひらく",inst:"両手を背中側で組み、胸を前に開いて深呼吸。猫背がほぐれます。",
+    svg:svgWrap(`${ground}
+      <circle cx="124" cy="54" r="20" fill="${C.hd}" stroke="none"/>
+      <path d="M124 76 Q120 112 118 150"/>
+      <path d="M124 96 Q104 130 96 150" stroke="${C.ac}"/>
+      <path d="M124 96 Q150 124 100 152" stroke="${C.ac}"/>
+      <line x1="118" y1="150" x2="100" y2="200"/><line x1="118" y1="150" x2="138" y2="200"/>
+      <line x1="100" y1="200" x2="98" y2="252"/><line x1="138" y1="200" x2="140" y2="252"/>`)},
+  seated_twist:{name:"座位のねじり",inst:"息を吐きながら上半身を後ろへひねり、視線も後方へ。左右行います。",
+    svg:svgWrap(`${ground}
+      <circle cx="138" cy="58" r="20" fill="${C.hd}" stroke="none"/>
+      <path d="M120 150 Q126 110 134 80" stroke="${C.ac}"/>
+      <path d="M132 96 Q108 96 96 112"/>
+      <path d="M132 96 Q160 100 168 82"/>
+      <line x1="120" y1="150" x2="100" y2="200"/><line x1="120" y1="150" x2="140" y2="200"/>
+      <line x1="100" y1="200" x2="98" y2="252"/><line x1="140" y1="200" x2="142" y2="252"/>`)},
+  seated_fold:{name:"座位の前屈",inst:"足を軽く開き、上体を太ももの上へ。力を抜いて背中を丸めます。",
+    svg:svgWrap(`${ground}
+      <circle cx="118" cy="150" r="20" fill="${C.hd}" stroke="none"/>
+      <path d="M118 138 Q126 110 150 104" stroke="${C.ac}"/>
+      <path d="M134 130 Q150 150 150 175"/>
+      <line x1="150" y1="175" x2="150" y2="200"/>
+      <path d="M118 168 Q120 200 120 200"/>
+      <line x1="120" y1="200" x2="118" y2="252"/><line x1="150" y1="200" x2="152" y2="252"/>`)},
+  wrist:{name:"手首・指のばし",inst:"腕を前に伸ばし、反対の手で指先を手前へ。前腕がよく伸びます。",
+    svg:svgWrap(`${ground}
+      <circle cx="120" cy="56" r="20" fill="${C.hd}" stroke="none"/>
+      <line x1="120" y1="78" x2="120" y2="150"/>
+      <line x1="120" y1="98" x2="170" y2="98" stroke="${C.ac}"/>
+      <path d="M170 98 Q176 92 170 84" stroke="${C.ac}"/>
+      <path d="M120 100 Q150 104 168 96"/>
+      <line x1="120" y1="150" x2="100" y2="200"/><line x1="120" y1="150" x2="140" y2="200"/>
+      <line x1="100" y1="200" x2="98" y2="252"/><line x1="140" y1="200" x2="142" y2="252"/>`)},
+  eye:{name:"目の体操",inst:"顔は正面のまま、目だけで上下・左右・ぐるりと一周。最後にギュッと閉じて開く。",
+    svg:svgWrap(`
+      <circle cx="120" cy="120" r="74" fill="${C.hd}" stroke="none" opacity=".18"/>
+      <circle cx="120" cy="120" r="74"/>
+      <circle cx="96" cy="108" r="11" stroke="none" fill="${C.st}"/>
+      <circle cx="144" cy="108" r="11" stroke="none" fill="${C.st}"/>
+      <circle cx="99" cy="105" r="3.5" stroke="none" fill="${C.ac}"/>
+      <circle cx="147" cy="105" r="3.5" stroke="none" fill="${C.ac}"/>
+      <path d="M104 150 Q120 162 136 150" stroke-width="5"/>
+      <path d="M120 30 L120 14 M120 210 L120 226 M30 120 L14 120 M210 120 L226 120" stroke="${C.ac}" stroke-width="4"/>`)},
+  side_stretch:{name:"体側のばし",inst:"片手を頭上へ伸ばし、体を横へ。脇腹が伸びるのを感じて。左右どちらも。",
+    svg:svgWrap(`${ground}
+      <circle cx="108" cy="56" r="19" fill="${C.hd}" stroke="none"/>
+      <path d="M112 74 Q120 110 132 150"/>
+      <path d="M116 92 Q95 110 90 130"/>
+      <path d="M120 96 Q124 60 110 38" stroke="${C.ac}"/>
+      <line x1="132" y1="150" x2="120" y2="252"/><line x1="132" y1="150" x2="150" y2="252"/>`)},
+  standing_fold:{name:"立位の前屈",inst:"膝を少しゆるめ、上体を前へだらんと。頭と腕の重みで背中を伸ばします。",
+    svg:svgWrap(`${ground}
+      <circle cx="120" cy="176" r="19" fill="${C.hd}" stroke="none"/>
+      <path d="M120 110 Q118 150 120 162" stroke="${C.ac}"/>
+      <line x1="120" y1="110" x2="120" y2="62"/>
+      <path d="M120 120 Q118 160 124 196"/>
+      <path d="M118 120 Q108 170 110 198"/>
+      <line x1="120" y1="62" x2="110" y2="64"/>
+      <line x1="120" y1="62" x2="130" y2="64"/>
+      <path d="M115 110 L122 110"/>
+      <line x1="118" y1="62" x2="106" y2="252"/><line x1="122" y1="62" x2="134" y2="252"/>`)},
+  tree:{name:"木のポーズ",inst:"片足の裏を反対のふくらはぎ内側へ。手を胸の前で合わせ、一点を見つめます。",
+    svg:svgWrap(`${ground}
+      <circle cx="120" cy="50" r="19" fill="${C.hd}" stroke="none"/>
+      <line x1="120" y1="70" x2="120" y2="150"/>
+      <path d="M120 92 Q120 70 112 56" stroke="${C.ac}"/>
+      <path d="M120 92 Q120 70 128 56" stroke="${C.ac}"/>
+      <line x1="120" y1="150" x2="116" y2="252"/>
+      <path d="M120 150 Q98 168 110 196" stroke="${C.ac}"/>`)},
+  calf:{name:"ふくらはぎのばし",inst:"壁に手をつき片足を後ろへ。かかとを床に押しつけ、ふくらはぎを伸ばします。",
+    svg:svgWrap(`${ground}
+      <line x1="196" y1="40" x2="196" y2="256" stroke="var(--line)" stroke-width="6"/>
+      <circle cx="108" cy="64" r="19" fill="${C.hd}" stroke="none"/>
+      <path d="M112 82 Q126 110 140 130"/>
+      <path d="M118 96 Q150 96 178 80"/>
+      <line x1="140" y1="130" x2="150" y2="190"/>
+      <line x1="150" y1="190" x2="158" y2="252"/>
+      <path d="M140 130 Q108 170 84 246" stroke="${C.ac}"/>`)},
+};
+
+/* ============================================================
+   セッション定義  [poseKey, 秒数]
+   ============================================================ */
+const SESSIONS=[
+  {id:"morning", name:"モーニングヨガ", ac:"#d9913f", tags:["起きがけ","目覚め"],
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="#d9913f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M12 3v3M5.6 9.6L4.2 8.2M18.4 9.6l1.4-1.4"/><path d="M7 18a5 5 0 0110 0"/></svg>`,
+   steps:[["breath",40],["neck_roll",30],["side_stretch",40],["chest_open",40],["standing_fold",40],["seated_twist",50],["tree",40],["breath",30]]},
+
+  {id:"quick", name:"クイックリフレッシュ", ac:"var(--gold)", tags:["全身","リセット"],
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg>`,
+   steps:[["breath",40],["neck_roll",30],["shoulder_roll",30],["side_stretch",40],["breath",40]]},
+
+  {id:"shoulder", name:"肩・首すっきり", ac:"var(--sage)", tags:["肩こり","首"],
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 10-8 8"/><path d="M12 6v6l4 2"/></svg>`,
+   steps:[["breath",40],["neck_roll",30],["neck_side",40],["shoulder_roll",30],["scapula",30],["chest_open",40],["breath",40]]},
+
+  {id:"back", name:"腰・背中ほぐし", ac:"var(--indigo)", tags:["腰","姿勢"],
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c4-2 4-12 8-12s4 10 8 12"/><circle cx="12" cy="5" r="2"/></svg>`,
+   steps:[["breath",30],["seated_twist",50],["seated_fold",40],["standing_fold",40],["side_stretch",40],["calf",40],["breath",30]]},
+
+  {id:"eye", name:"目と頭スッキリ", ac:"var(--clay)", tags:["目の疲れ","午後の眠気"],
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="var(--clay)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>`,
+   steps:[["breath",30],["eye",50],["neck_side",40],["wrist",30],["breath",30]]},
+
+  {id:"relax", name:"しっかりリラックス", ac:"var(--sage-deep)", tags:["10分","深い休息"],
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="var(--sage-deep)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 000 12 6 6 0 01-6-6 9 9 0 1012 7"/></svg>`,
+   steps:[["breath478",60],["neck_roll",30],["neck_side",40],["shoulder_roll",30],["scapula",30],["chest_open",40],["seated_twist",50],["seated_fold",40],["tree",40],["side_stretch",40],["calf",40],["breath",60]]},
+
+  {id:"night", name:"おやすみヨガ", ac:"#4a5a7a", tags:["寝る前","入眠"],
+   icon:`<svg viewBox="0 0 24 24" fill="none" stroke="#4a5a7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8 8 0 1111.2 3a6 6 0 009.8 9.8z"/></svg>`,
+   steps:[["breath",40],["neck_roll",30],["neck_side",40],["shoulder_roll",30],["seated_fold",40],["seated_twist",50],["breath478",60]]},
+];
+
+/* ============================================================
+   状態 / 保存
+   ============================================================ */
+const LS_KEY="yoga_clinic_v1";
+let store=loadStore();
+function loadStore(){try{return JSON.parse(localStorage.getItem(LS_KEY))||defStore()}catch(e){return defStore()}}
+function defStore(){return{history:[],settings:{voice:true,sound:true}}}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(store))}catch(e){}}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+
+function calcStats(){
+  const h=store.history;
+  const t=todayStr();
+  const today=h.filter(x=>x.date===t).length;
+  const total=h.length;
+  // streak
+  const days=[...new Set(h.map(x=>x.date))];
+  let streak=0;const d=new Date();
+  for(;;){const ds=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+    if(days.includes(ds)){streak++;d.setDate(d.getDate()-1)}
+    else if(streak===0&&ds===t){d.setDate(d.getDate()-1)} // 今日まだなら昨日から数える
+    else break;}
+  return{today,total,streak};
+}
+function renderStats(){
+  const s=calcStats();
+  document.getElementById("stToday").innerHTML=s.today+'<small>回</small>';
+  document.getElementById("stStreak").innerHTML=s.streak+'<small>日</small>';
+  document.getElementById("stTotal").innerHTML=s.total+'<small>回</small>';
+}
+
+/* ============================================================
+   ホーム描画
+   ============================================================ */
+function fmtTime(steps){const t=steps.reduce((a,b)=>a+b[1],0);const m=Math.round(t/60);return "約"+m+"分"}
+function renderSessions(){
+  const wrap=document.getElementById("sessionList");
+  wrap.innerHTML=SESSIONS.map(s=>`
+    <div class="card" data-id="${s.id}" style="--ac:${s.ac}">
+      <div class="ic">${s.icon}</div>
+      <div class="body">
+        <div class="nm">${s.name}</div>
+        <div class="meta">
+          <span class="time">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            ${fmtTime(s.steps)}・${s.steps.length}ポーズ
+          </span>
+          ${s.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
+        </div>
+      </div>
+      <div class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 6l6 6-6 6z"/></svg></div>
+    </div>`).join("");
+  wrap.querySelectorAll(".card").forEach(c=>c.addEventListener("click",()=>startSession(c.dataset.id)));
+}
+
+/* settings toggles */
+function renderSwitches(){
+  document.querySelectorAll(".sw").forEach(sw=>{
+    const k=sw.dataset.key;
+    sw.classList.toggle("on",!!store.settings[k]);
+    sw.onclick=()=>{store.settings[k]=!store.settings[k];sw.classList.toggle("on",store.settings[k]);save();updateVoiceIcon()};
+  });
+}
+
+/* ============================================================
+   サウンド / 音声
+   ============================================================ */
+let audioCtx=null;
+function chime(){
+  if(!store.settings.sound)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const now=audioCtx.currentTime;
+    [880,1318.5].forEach((f,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type="sine";o.frequency.value=f;
+      o.connect(g);g.connect(audioCtx.destination);
+      const t=now+i*0.06;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(0.22,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,t+1.6);
+      o.start(t);o.stop(t+1.7);
+    });
+  }catch(e){}
+}
+function speak(text){
+  if(!store.settings.voice||!('speechSynthesis' in window))return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="ja-JP";u.rate=0.96;u.pitch=1;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.indexOf("ja")===0);
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=()=>{};}
+
+/* ============================================================
+   プレイヤー本体
+   ============================================================ */
+let cur=null; // {session, idx, remain, paused, timerId}
+let breathId=null;
+
+const elPlayer=document.getElementById("player");
+const elDone=document.getElementById("done");
+
+function startSession(id){
+  const session=SESSIONS.find(s=>s.id===id);
+  cur={session,idx:0,remain:0,paused:false,timerId:null};
+  document.getElementById("pSessionName").textContent=session.name;
+  elPlayer.classList.add("active");
+  // 音声/音のため AudioContext を解放
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();}catch(e){}
+  // ウォームアップ（iOS TTS）
+  if(store.settings.voice&&'speechSynthesis' in window){try{speechSynthesis.cancel();}catch(e){}}
+  runPrep();
+}
+
+function runPrep(){
+  const prep=document.getElementById("prep");
+  prep.style.display="grid";
+  const first=POSES[cur.session.steps[0][0]];
+  document.getElementById("prepTitle").textContent="準備して、楽な姿勢になりましょう";
+  document.getElementById("prepNext").textContent="最初は「"+first.name+"」";
+  let n=3;
+  const numEl=document.getElementById("prepNum");
+  numEl.textContent=n;
+  const tick=()=>{
+    n--;
+    if(n<=0){prep.style.display="none";loadPose(0);}
+    else{numEl.textContent=n;numEl.style.animation="none";void numEl.offsetWidth;numEl.style.animation="fade .4s ease";setTimeout(tick,800);}
+  };
+  setTimeout(tick,800);
+}
+
+function loadPose(i){
+  clearTimers();
+  cur.idx=i;
+  const [key,sec]=cur.session.steps[i];
+  const pose=POSES[key];
+  cur.remain=sec;cur.paused=false;
+  // progress
+  document.getElementById("pCount").textContent=(i+1)+" / "+cur.session.steps.length;
+  // figure / breath
+  const fig=document.getElementById("figArea");
+  if(pose.type==="breath"){
+    fig.innerHTML=`<div class="breath"><div class="ring" style="width:200px;height:200px"></div><div class="ring" style="width:150px;height:150px"></div><div class="core" id="breathCore"></div></div><div class="breathlabel" id="breathLabel">&nbsp;</div>`;
+    startBreath(pose.pattern||[4,0,6]);
+  }else{
+    fig.innerHTML=`<div class="figwrap">${pose.svg}</div>`;
+  }
+  document.getElementById("poseName").textContent=pose.name;
+  document.getElementById("poseInst").textContent=pose.inst;
+  updateTimerDisplay();
+  updateProg();
+  chime();
+  speak(pose.name+"。"+pose.inst);
+  setPlayIcon(false);
+  cur.timerId=setInterval(tickTimer,1000);
+}
+
+function tickTimer(){
+  if(cur.paused)return;
+  cur.remain--;
+  updateTimerDisplay();
+  if(cur.remain<=0){
+    if(cur.idx+1<cur.session.steps.length){loadPose(cur.idx+1);}
+    else{finishSession();}
+  }
+}
+function updateTimerDisplay(){
+  document.getElementById("timer").innerHTML=Math.max(0,cur.remain)+'<small>秒</small>';
+}
+function updateProg(){
+  if(!cur)return;
+  const total=cur.session.steps.length;
+  const done=cur.idx;
+  // 進行中ポーズの経過も加味
+  const [,sec]=cur.session.steps[cur.idx];
+  const within=(sec-cur.remain)/sec;
+  const pct=((done+within)/total)*100;
+  document.getElementById("pProg").style.width=pct+"%";
+}
+let progRAF=null;
+function progLoop(){updateProg();progRAF=requestAnimationFrame(progLoop)}
+
+function startBreath(pattern){
+  stopBreath();
+  const core=document.getElementById("breathCore");
+  const label=document.getElementById("breathLabel");
+  const [inhale,hold,exhale]=pattern;
+  const cycle=()=>{
+    if(!core||!document.body.contains(core))return;
+    // 吸う
+    label.textContent="吸う";
+    core.style.transitionDuration=inhale+"s";
+    core.className="core expand";
+    breathId=setTimeout(()=>{
+      // 止める
+      if(hold>0){
+        label.textContent="止める";
+        core.className="core hold";
+        breathId=setTimeout(exhalePhase,hold*1000);
+      }else exhalePhase();
+    },inhale*1000);
+  };
+  const exhalePhase=()=>{
+    label.textContent="吐く";
+    core.style.transitionDuration=exhale+"s";
+    core.className="core contract";
+    breathId=setTimeout(cycle,exhale*1000);
+  };
+  cycle();
+}
+function stopBreath(){if(breathId){clearTimeout(breathId);breathId=null}}
+
+function clearTimers(){
+  if(cur&&cur.timerId){clearInterval(cur.timerId);cur.timerId=null;}
+  stopBreath();
+}
+function setPlayIcon(paused){
+  document.getElementById("playIcon").innerHTML=paused
+    ?'<path d="M8 5v14l11-7z"/>'
+    :'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+}
+function togglePause(){
+  if(!cur)return;
+  cur.paused=!cur.paused;
+  setPlayIcon(cur.paused);
+  const core=document.getElementById("breathCore");
+  if(cur.paused){
+    if('speechSynthesis' in window)try{speechSynthesis.pause()}catch(e){}
+    if(core){const cs=getComputedStyle(core).transform;core.style.transition="none";core.style.transform=cs;}
+    stopBreath();
+  }else{
+    if('speechSynthesis' in window)try{speechSynthesis.resume()}catch(e){}
+    const [key]=cur.session.steps[cur.idx];const pose=POSES[key];
+    if(pose.type==="breath"){const c=document.getElementById("breathCore");if(c)c.style.transition="";startBreath(pose.pattern||[4,0,6]);}
+  }
+}
+
+function finishSession(){
+  clearTimers();
+  if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}
+  // 記録
+  const dur=cur.session.steps.reduce((a,b)=>a+b[1],0);
+  store.history.push({date:todayStr(),id:cur.session.id,sec:dur,ts:Date.now()});
+  save();
+  // done画面
+  const s=calcStats();
+  const min=Math.max(1,Math.round(dur/60));
+  document.getElementById("doneStats").innerHTML=
+    `「${cur.session.name}」を終えました（約${min}分）<br>きょう <b>${s.today}</b> 回・連続 <b>${s.streak}</b> 日`;
+  document.getElementById("doneQuote").textContent=pickQuote();
+  cur=null;
+  elPlayer.classList.remove("active");
+  elDone.classList.add("active");
+  chime();
+}
+const QUOTES=[
+  "ひと息つくことも、大切な仕事のうち。",
+  "肩の力を抜いて。午後もゆっくりいきましょう。",
+  "呼吸がととのうと、心もととのう。",
+  "がんばりすぎず、こまめにゆるめて。",
+  "小さな休息の積み重ねが、長くつづく秘訣。",
+];
+function pickQuote(){return QUOTES[Math.floor(Math.random()*QUOTES.length)]}
+
+function exitPlayer(){
+  clearTimers();
+  if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}
+  cur=null;
+  elPlayer.classList.remove("active");
+  document.getElementById("prep").style.display="none";
+}
+
+function backHome(){
+  elDone.classList.remove("active");
+  renderStats();
+}
+
+/* ============================================================
+   イベント
+   ============================================================ */
+document.getElementById("pPlay").addEventListener("click",togglePause);
+document.getElementById("pPrev").addEventListener("click",()=>{if(cur&&cur.idx>0)loadPose(cur.idx-1)});
+document.getElementById("pNext").addEventListener("click",()=>{
+  if(!cur)return;
+  if(cur.idx+1<cur.session.steps.length)loadPose(cur.idx+1);else finishSession();
+});
+document.getElementById("pClose").addEventListener("click",exitPlayer);
+document.getElementById("doneBtn").addEventListener("click",backHome);
+document.getElementById("pVoice").addEventListener("click",()=>{
+  store.settings.voice=!store.settings.voice;save();updateVoiceIcon();renderSwitches();
+  if(!store.settings.voice&&'speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}
+});
+function updateVoiceIcon(){
+  document.getElementById("vWave").style.opacity=store.settings.voice?1:0.2;
+}
+
+// 進行バーをなめらかに
+progLoop();
+
+/* 初期化 */
+renderSessions();
+renderStats();
+renderSwitches();
+updateVoiceIcon();
+</script>
+</body>
+</html>
