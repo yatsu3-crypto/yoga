@@ -147,6 +147,43 @@
     background:linear-gradient(150deg,var(--sage),var(--sage-deep));box-shadow:var(--shadow)}
   .donebtn:active{transform:scale(.96)}
   .quote{margin-top:30px;font-family:var(--mincho);font-size:14px;color:var(--ink-soft);letter-spacing:.08em;line-height:2;max-width:320px}
+
+  /* ---------- 呼吸法 breathing ---------- */
+  .b-orb-wrap{position:relative;width:230px;max-width:68vw;aspect-ratio:1;display:grid;place-items:center;margin:0 auto 2px}
+  .b-ring{position:absolute;border-radius:50%;border:1.5px solid var(--sage);left:50%;top:50%;transform:translate(-50%,-50%)}
+  .b-orb{width:110px;height:110px;border-radius:50%;
+    background:radial-gradient(circle at 36% 30%,#c4d6ca,var(--sage) 68%,var(--sage-deep));
+    box-shadow:0 0 52px -6px var(--sage), inset 0 0 24px rgba(255,255,255,.4);will-change:width,height}
+  .b-phase{font-family:var(--mincho);font-size:30px;font-weight:600;letter-spacing:.2em;color:var(--sage-deep);text-align:center;height:42px;margin-top:6px}
+  .b-pc{font-size:15px;color:var(--sage-deep);font-variant-numeric:tabular-nums;height:20px;text-align:center;opacity:.65}
+  .b-sub{font-size:13.5px;color:var(--ink-soft);letter-spacing:.08em;text-align:center;height:20px;margin-top:2px}
+  .b-wave{width:100%;max-width:340px;height:46px;opacity:.8;margin-top:8px}
+  .b-count{font-size:11.5px;letter-spacing:.14em;color:var(--ink-soft);text-align:center;margin-top:8px}
+  #player.bmode .posename,#player.bmode .poseinst,#player.bmode .timer{display:none}
+  #player.bmode #pPrev,#player.bmode #pNext{visibility:hidden}
+
+  /* 呼吸法 設定シート */
+  .bsheet-wrap{position:fixed;inset:0;z-index:55;display:none;align-items:flex-end;justify-content:center}
+  .bsheet-wrap.active{display:flex}
+  .bsheet-bg{position:absolute;inset:0;background:rgba(45,58,50,.4);backdrop-filter:blur(2px)}
+  .bsheet{position:relative;width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);
+    border-radius:26px 26px 0 0;padding:16px 22px calc(env(safe-area-inset-bottom) + 26px);
+    box-shadow:0 -16px 40px -12px rgba(45,58,50,.4);animation:bup .3s cubic-bezier(.2,.8,.2,1)}
+  @keyframes bup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .bsheet .grab{width:38px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 14px}
+  .bsheet h3{font-family:var(--mincho);font-size:22px;font-weight:600;letter-spacing:.04em}
+  .bsheet .rr{font-size:12.5px;color:var(--sage-deep);margin-top:5px;letter-spacing:.05em}
+  .bsheet .dd{font-size:13px;color:var(--ink-soft);line-height:1.85;margin:12px 0 2px}
+  .bopt-l{font-size:11px;letter-spacing:.18em;color:var(--sage-deep);font-weight:600;margin:16px 0 9px}
+  .bchips{display:flex;flex-wrap:wrap;gap:9px}
+  .bchip{background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:9px 16px;font-size:14px;
+    color:var(--ink);cursor:pointer;font-family:var(--gothic);transition:.15s;text-align:center;line-height:1.2}
+  .bchip.on{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:600}
+  .bchip:active{transform:scale(.95)}
+  .bchip small{display:block;font-size:9px;opacity:.7;margin-top:2px}
+  .bstart{width:100%;margin-top:22px;padding:16px;border:none;border-radius:40px;cursor:pointer;font-family:var(--mincho);
+    font-size:16px;letter-spacing:.1em;color:#fff;background:linear-gradient(150deg,var(--sage),var(--sage-deep));box-shadow:var(--shadow)}
+  .bstart:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -171,6 +208,9 @@
 
     <div class="sec-title"><h2>メニュー</h2><span class="ln"></span></div>
     <div class="cards" id="sessionList"></div>
+
+    <div class="sec-title" style="margin-top:30px"><h2>呼吸法</h2><span class="ln"></span></div>
+    <div class="cards" id="breathList"></div>
 
     <div class="sec-title" style="margin-top:30px"><h2>設定</h2><span class="ln"></span></div>
     <div class="settings">
@@ -239,6 +279,24 @@
   <div class="quote" id="doneQuote"></div>
   <button class="donebtn" id="doneBtn">ホームへ戻る</button>
 </section>
+
+<!-- ============ 呼吸法 設定シート ============ -->
+<div class="bsheet-wrap" id="bSheet">
+  <div class="bsheet-bg" id="bSheetBg"></div>
+  <div class="bsheet">
+    <div class="grab"></div>
+    <h3 id="bsName"></h3>
+    <div class="rr" id="bsRatio"></div>
+    <div class="dd" id="bsDesc"></div>
+    <div id="bsPaceBlock" style="display:none">
+      <div class="bopt-l">ペース</div>
+      <div class="bchips" id="bsPace"></div>
+    </div>
+    <div class="bopt-l">時間</div>
+    <div class="bchips" id="bsDur"></div>
+    <button class="bstart" id="bsStart">はじめる</button>
+  </div>
+</div>
 
 <script>
 /* ============================================================
@@ -572,7 +630,7 @@ function updateTimerDisplay(){
   document.getElementById("timer").innerHTML=Math.max(0,cur.remain)+'<small>秒</small>';
 }
 function updateProg(){
-  if(!cur)return;
+  if(!cur||cur.breathing)return;
   const total=cur.session.steps.length;
   const done=cur.idx;
   // 進行中ポーズの経過も加味
@@ -625,6 +683,7 @@ function setPlayIcon(paused){
 }
 function togglePause(){
   if(!cur)return;
+  if(cur.breathing){cur.paused=!cur.paused;setPlayIcon(cur.paused);return;}
   cur.paused=!cur.paused;
   setPlayIcon(cur.paused);
   const core=document.getElementById("breathCore");
@@ -668,9 +727,11 @@ function pickQuote(){return QUOTES[Math.floor(Math.random()*QUOTES.length)]}
 
 function exitPlayer(){
   clearTimers();
+  stopBreathingEngine();
   if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}
-  cur=null;
+  cur=null;bState=null;
   elPlayer.classList.remove("active");
+  elPlayer.classList.remove("bmode");
   document.getElementById("prep").style.display="none";
 }
 
@@ -686,6 +747,7 @@ document.getElementById("pPlay").addEventListener("click",togglePause);
 document.getElementById("pPrev").addEventListener("click",()=>{if(cur&&cur.idx>0)loadPose(cur.idx-1)});
 document.getElementById("pNext").addEventListener("click",()=>{
   if(!cur)return;
+  if(cur.breathing)return;
   if(cur.idx+1<cur.session.steps.length)loadPose(cur.idx+1);else finishSession();
 });
 document.getElementById("pClose").addEventListener("click",exitPlayer);
@@ -701,8 +763,204 @@ function updateVoiceIcon(){
 // 進行バーをなめらかに
 progLoop();
 
+/* ============================================================
+   呼吸法（サイクリックサイイング / 徐呼吸0.1Hz / ボックス）
+   ============================================================ */
+const BPACES={
+  '5':{label:'5回/分',sub:'ゆっくり',cycle:12},
+};
+const BREATHING={
+  sigh:{name:"サイクリックサイイング",ratio:"2回吸って・長く吐く",ac:"var(--clay)",
+    short:"急な不安に、いちばん早く効く呼吸。",
+    desc:"鼻から吸って、止めずにもう一度短く吸い足し、口から倍以上かけて長く吐ききります。緊張や不安をすばやくしずめます。",
+    durations:[1,3,5],defDur:1,
+    icon:`<svg viewBox="0 0 24 24" fill="none" stroke="var(--clay)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11c3.5 0 3.5-4 7-4s3.5 4 7 4"/><path d="M3 16c3.5 0 3.5-3 7-3s3.5 3 7 3"/><circle cx="20.4" cy="7" r="1.4" fill="var(--clay)" stroke="none"/></svg>`,
+    phases:[
+      {label:"吸う",sub:"鼻から",dur:4,from:.5,to:.82,ease:"out"},
+      {label:"吸い足す",sub:"鼻から、もうひと吸い",dur:2,from:.82,to:1.0,ease:"out"},
+      {label:"吐く",sub:"口から、長くゆっくり",dur:8,from:1.0,to:.5,ease:"inout"},
+    ]},
+  slow:{name:"徐呼吸（5回/分）",ratio:"吸う5・吐く5・止める2秒",ac:"var(--indigo)",
+    short:"自律神経・睡眠・HRVに。基本の呼吸。",
+    desc:"1分に5回のゆっくりした呼吸。吸う・吐くを同じ5秒にし、吐ききったあと2秒止めます。心拍変動と迷走神経のはたらきを高め、自律神経をととのえます。",
+    durations:[5,10,15,20],defDur:10,pace:true,
+    icon:`<svg viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>`},
+  box:{name:"ボックス呼吸",ratio:"4・4・4・4",ac:"var(--sage)",
+    short:"集中したいとき、落ち着きたいとき。",
+    desc:"4秒吸って、4秒止め、4秒で吐き、4秒止める。四角形を描くように整えます。短時間で落ち着き、集中したい場面にも。",
+    durations:[1,3,5],defDur:3,
+    icon:`<svg viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>`,
+    phases:[
+      {label:"吸う",sub:"鼻から",dur:4,from:.5,to:1.0,ease:"inout"},
+      {label:"止める",sub:"",dur:4,from:1.0,to:1.0,ease:"lin"},
+      {label:"吐く",sub:"口から",dur:4,from:1.0,to:.5,ease:"inout"},
+      {label:"止める",sub:"",dur:4,from:.5,to:.5,ease:"lin"},
+    ]},
+};
+
+let bSel={key:null,dur:1,pace:'6'};
+let bState=null, bRAF=null, bwctx=null;
+
+function renderBreathing(){
+  const wrap=document.getElementById("breathList");
+  wrap.innerHTML=Object.entries(BREATHING).map(([k,b])=>`
+    <div class="card" data-bk="${k}" style="--ac:${b.ac}">
+      <div class="ic">${b.icon}</div>
+      <div class="body">
+        <div class="nm">${b.name}</div>
+        <div class="meta">
+          <span class="time"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>${b.defDur}分〜</span>
+          <span class="tag">${b.ratio}</span>
+        </div>
+        <div class="time" style="margin-top:7px">${b.short}</div>
+      </div>
+      <div class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 6l6 6-6 6z"/></svg></div>
+    </div>`).join("");
+  wrap.querySelectorAll(".card").forEach(c=>c.addEventListener("click",()=>openBreath(c.dataset.bk)));
+}
+
+function openBreath(key){
+  bSel.key=key;
+  const b=BREATHING[key]; bSel.dur=b.defDur;
+  bSel.pace=b.pace?(BPACES[store.settings.bpace]?store.settings.bpace:Object.keys(BPACES)[0]):null;
+  document.getElementById("bsName").textContent=b.name;
+  document.getElementById("bsRatio").textContent=b.ratio;
+  document.getElementById("bsDesc").textContent=b.desc;
+  const pb=document.getElementById("bsPaceBlock");
+  if(b.pace && Object.keys(BPACES).length>1){pb.style.display="block";
+    document.getElementById("bsPace").innerHTML=Object.entries(BPACES).map(([k,p])=>
+      `<button class="bchip ${k===bSel.pace?'on':''}" data-p="${k}">${p.label}<small>${p.sub}</small></button>`).join("");
+  }else pb.style.display="none";
+  document.getElementById("bsDur").innerHTML=b.durations.map(d=>
+    `<button class="bchip ${d===bSel.dur?'on':''}" data-d="${d}">${d}分</button>`).join("");
+  document.querySelectorAll("#bsPace .bchip").forEach(c=>c.onclick=()=>{
+    bSel.pace=c.dataset.p; store.settings.bpace=bSel.pace; save();
+    document.querySelectorAll("#bsPace .bchip").forEach(x=>x.classList.toggle("on",x===c));});
+  document.querySelectorAll("#bsDur .bchip").forEach(c=>c.onclick=()=>{
+    bSel.dur=+c.dataset.d;
+    document.querySelectorAll("#bsDur .bchip").forEach(x=>x.classList.toggle("on",x===c));});
+  document.getElementById("bSheet").classList.add("active");
+}
+function closeBSheet(){document.getElementById("bSheet").classList.remove("active")}
+
+function startBreathingSession(){
+  closeBSheet();
+  const b=BREATHING[bSel.key];
+  let phases;
+  if(b.pace){const cyc=BPACES[bSel.pace].cycle, io=(cyc-2)/2; phases=[
+    {label:"吸う",sub:"鼻から",dur:io,from:.5,to:1.0,ease:"inout"},
+    {label:"吐く",sub:"鼻から、ゆっくり",dur:io,from:1.0,to:.5,ease:"inout"},
+    {label:"止める",sub:"吐ききって、ふわっと止める",dur:2,from:.5,to:.5,ease:"lin"}];}
+  else phases=b.phases.map(p=>({...p}));
+  const cycle=phases.reduce((a,p)=>a+p.dur,0);
+  cur={breathing:true,key:bSel.key,session:{id:'breath:'+bSel.key,name:b.name},
+       phases,cycle,total:bSel.dur*60,paused:false};
+  bState={elapsed:0,last:0,lastIdx:-1,breaths:0,wave:[]}; bwctx=null;
+  document.getElementById("pSessionName").textContent=b.name;
+  document.getElementById("pCount").textContent=b.ratio;
+  document.getElementById("pProg").style.width="0%";
+  document.getElementById("figArea").innerHTML=
+    `<div class="b-orb-wrap"><div class="b-ring" id="bRing2"></div><div class="b-ring" id="bRing1"></div><div class="b-orb" id="bOrb"></div></div>
+     <div class="b-phase" id="bPhase">&nbsp;</div><div class="b-pc" id="bPc"></div><div class="b-sub" id="bSub">&nbsp;</div>
+     <canvas class="b-wave" id="bWave" width="720" height="92"></canvas><div class="b-count" id="bCount">&nbsp;</div>`;
+  elPlayer.classList.add("active"); elPlayer.classList.add("bmode");
+  setPlayIcon(false);
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();}catch(e){}
+  runBreathPrep(b.name);
+}
+function runBreathPrep(name){
+  const prep=document.getElementById("prep"); prep.style.display="grid";
+  document.getElementById("prepTitle").textContent="楽な姿勢で、肩の力を抜いて";
+  document.getElementById("prepNext").textContent="「"+name+"」をはじめます";
+  let n=3; const numEl=document.getElementById("prepNum"); numEl.textContent=n;
+  const tick=()=>{n--; if(n<=0){prep.style.display="none"; bRun();}
+    else{numEl.textContent=n;numEl.style.animation="none";void numEl.offsetWidth;numEl.style.animation="fade .4s ease";setTimeout(tick,800);}};
+  setTimeout(tick,800);
+}
+function bRun(){ if(!cur||!cur.breathing)return; bState.last=performance.now(); bRAF=requestAnimationFrame(bLoop); }
+
+function easeB(t,k){if(k==='out')return 1-Math.pow(1-t,2);if(k==='in')return t*t;if(k==='lin')return t;return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function fmtClock(s){return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,'0')}
+
+function bLoop(now){
+  if(!cur||!cur.breathing)return;
+  const dt=(now-bState.last)/1000; bState.last=now;
+  if(!cur.paused)bState.elapsed+=dt;
+  if(bState.elapsed>=cur.total){bFrame(cur.total);return finishBreathing();}
+  bFrame(bState.elapsed);
+  bRAF=requestAnimationFrame(bLoop);
+}
+function bFrame(e){
+  const {phases,cycle,total}=cur;
+  let t=e%cycle, idx=0, acc=0;
+  for(let i=0;i<phases.length;i++){if(t<acc+phases[i].dur){idx=i;break;}acc+=phases[i].dur;}
+  const ph=phases[idx]; const pt=(t-acc)/ph.dur;
+  const scale=ph.from+(ph.to-ph.from)*easeB(Math.min(pt,1),ph.ease);
+  if(idx!==bState.lastIdx){
+    bState.lastIdx=idx;
+    const pe=document.getElementById("bPhase"); if(pe)pe.textContent=ph.label;
+    const se=document.getElementById("bSub"); if(se)se.textContent=ph.sub||"\u00a0";
+    bCue(ph.label);
+    if(ph.label==="吐く")bState.breaths++;
+  }
+  const orb=document.getElementById("bOrb"); if(!orb)return;
+  const px=Math.round(108*(0.6+scale*0.85));
+  orb.style.width=orb.style.height=px+"px";
+  const r1=document.getElementById("bRing1"), r2=document.getElementById("bRing2");
+  if(r1){r1.style.width=r1.style.height=(px+30)+"px"; r1.style.opacity=(.18+scale*.22).toFixed(2);}
+  if(r2){r2.style.width=r2.style.height=(px+66)+"px"; r2.style.opacity=(.08+scale*.12).toFixed(2);}
+  const rem=Math.ceil(ph.dur-(t-acc));
+  document.getElementById("bPc").textContent=rem>0?rem:"";
+  document.getElementById("pProg").style.width=(e/total*100)+"%";
+  document.getElementById("bCount").textContent="残り "+fmtClock(Math.max(0,Math.ceil(total-e)))+"　・　呼吸 "+bState.breaths+" 回";
+  bState.wave.push(scale); if(bState.wave.length>220)bState.wave.shift();
+  bDrawWave();
+}
+function bDrawWave(){
+  const c=document.getElementById("bWave"); if(!c)return;
+  if(!bwctx)bwctx=c.getContext("2d");
+  const W=c.width,H=c.height,h=bState.wave;
+  bwctx.clearRect(0,0,W,H); if(h.length<2)return;
+  const g=bwctx.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,"rgba(124,152,133,0)");g.addColorStop(.5,"rgba(74,99,80,.85)");g.addColorStop(1,"rgba(74,99,80,.95)");
+  bwctx.lineWidth=3; bwctx.lineJoin="round"; bwctx.strokeStyle=g; bwctx.beginPath();
+  for(let i=0;i<h.length;i++){const x=i/(h.length-1)*W; const y=H-6-(h[i]-.5)/.5*(H-14); i?bwctx.lineTo(x,y):bwctx.moveTo(x,y);}
+  bwctx.stroke();
+}
+function bCue(label){
+  if(navigator.vibrate)try{navigator.vibrate(label==="吐く"?14:label==="止める"?6:10)}catch(e){}
+  if(store.settings.sound===false)return;
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    const f=(label==="吸う"||label==="吸い足す")?523.25:(label==="吐く")?392:466.16;
+    o.type="sine";o.frequency.value=f;o.connect(g);g.connect(audioCtx.destination);
+    const t=audioCtx.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+.04);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.start(t);o.stop(t+.55);
+  }catch(e){}
+}
+function stopBreathingEngine(){if(bRAF){cancelAnimationFrame(bRAF);bRAF=null;}}
+function finishBreathing(){
+  stopBreathingEngine();
+  const sec=cur.total, breaths=bState.breaths, name=cur.session.name, id=cur.session.id;
+  store.history.push({date:todayStr(),id,sec,ts:Date.now(),breaths});
+  save();
+  const s=calcStats(); const min=Math.max(1,Math.round(sec/60));
+  document.getElementById("doneStats").innerHTML=
+    `「${name}」を終えました（約${min}分・呼吸${breaths}回）<br>きょう <b>${s.today}</b> 回・連続 <b>${s.streak}</b> 日`;
+  document.getElementById("doneQuote").textContent=pickQuote();
+  cur=null; bState=null;
+  elPlayer.classList.remove("active"); elPlayer.classList.remove("bmode");
+  elDone.classList.add("active");
+  if(navigator.vibrate)try{navigator.vibrate([24,50,24])}catch(e){}
+  chime();
+}
+
+document.getElementById("bSheetBg").addEventListener("click",closeBSheet);
+document.getElementById("bsStart").addEventListener("click",startBreathingSession);
+
 /* 初期化 */
 renderSessions();
+renderBreathing();
 renderStats();
 renderSwitches();
 updateVoiceIcon();
